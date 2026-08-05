@@ -61,6 +61,18 @@ def test_get_video_ids_paginated(mocker):
     test_result.append("video052")
     assert result == test_result
 
+def test_get_video_ids_modifier(mocker):
+    mock_youtube = mocker.Mock()
+    mock_youtube.playlistItems().list().execute.return_value = {
+        "items": [
+            {"contentDetails": {"videoId": "abc123"}},
+            {"contentDetails": {"videoId": "def456"}},
+        ]
+    }
+    result1 = get_video_ids("fake_video_id", mock_youtube)
+    result2 = get_video_ids("fake_video_id", mock_youtube)
+    assert result2 == ["abc123", "def456"]
+
 
 def test_get_raw_video(mocker):
     mock_youtube = mocker.Mock()
