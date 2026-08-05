@@ -39,7 +39,8 @@ def insert_raw_video(conn, video_id, snippet):
 
 def get_raw_video_db(conn):
     list_of_tups = conn.execute(
-        "select * from raw_videos where processed_date is null"
+        """select video_id, snippet, ingestion_date, processed_date 
+        from raw_videos where processed_date is null"""
     ).fetchall()
     return [{"video_id": tup[0], "snippet": json.loads(tup[1])} for tup in list_of_tups]
 
