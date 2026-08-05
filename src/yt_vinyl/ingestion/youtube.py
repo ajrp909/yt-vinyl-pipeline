@@ -9,13 +9,14 @@ def youtube_client_object(api_key: str) -> Resource:
 
 def get_video_ids(playlist_id: str, youtube_object: Resource) -> list:
 
-    def video_ids_modifier(video_object: Resource, video_ids: list | None = None) -> list:
+    def video_ids_modifier(
+        video_object: Resource, video_ids: list | None = None
+    ) -> list:
         if video_ids is None:
             video_ids = []
         for item in video_object["items"]:
             video_ids.append(item["contentDetails"]["videoId"])
         return video_ids
-         
 
     video_object = (
         youtube_object.playlistItems()
@@ -28,14 +29,18 @@ def get_video_ids(playlist_id: str, youtube_object: Resource) -> list:
     next_page_token = video_object.get("nextPageToken")
 
     while next_page_token:
-
         logger.debug(f"fetching next page with {next_page_token}")
 
         video_object = (
-                youtube_object.playlistItems()
-                .list(part="contentDetails", playlistId=playlist_id, maxResults=50, pageToken=next_page_token)
-                .execute()
+            youtube_object.playlistItems()
+            .list(
+                part="contentDetails",
+                playlistId=playlist_id,
+                maxResults=50,
+                pageToken=next_page_token,
             )
+            .execute()
+        )
 
         video_ids_modifier(video_object, video_ids)
 
@@ -44,6 +49,7 @@ def get_video_ids(playlist_id: str, youtube_object: Resource) -> list:
     logger.debug(f"returned {len(video_ids)} video_ids from {playlist_id}")
 
     return video_ids
+
 
 def get_video_descriptions(video_id: str, youtube_object: Resource) -> dict:
     video_object = youtube_object.videos().list(part="snippet", id=video_id).execute()
