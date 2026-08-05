@@ -29,6 +29,8 @@ def get_video_ids(playlist_id: str, youtube_object: Resource) -> list:
 
     while next_page_token:
 
+        logger.debug(f"fetching next page with {next_page_token}")
+
         video_object = (
                 youtube_object.playlistItems()
                 .list(part="contentDetails", playlistId=playlist_id, maxResults=50, pageToken=next_page_token)
@@ -38,6 +40,8 @@ def get_video_ids(playlist_id: str, youtube_object: Resource) -> list:
         video_ids_modifier(video_object, video_ids)
 
         next_page_token = video_object.get("nextPageToken")
+
+    logger.debug(f"returned {len(video_ids)} video_ids from {playlist_id}")
 
     return video_ids
 
