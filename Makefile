@@ -1,6 +1,7 @@
 install:
 		uv sync
 		uv pip install -e .
+		uv run pre-commit install
 
 test:
 		uv run pytest -vvvrP
